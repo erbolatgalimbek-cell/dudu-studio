@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dudu Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Nunito, sans-serif; background: #FFFBF0; color: #2D2D2D; }
+header { background: linear-gradient(135deg, #4D96FF, #C77DFF); padding: 20px 24px; }
+.logo { font-family: "Fredoka One", cursive; font-size: 2rem; color: white; }
+.logo span { color: #FFD93D; }
+.tag { font-size: 0.82rem; color: rgba(255,255,255,0.85); font-weight: 600; }
+#setup { max-width: 480px; margin: 40px auto; padding: 0 16px; }
+#app { display: none; max-width: 860px; margin: 0 auto; padding: 20px 16px; }
+.card { background: white; border-radius: 20px; padding: 24px; box-shadow: 0 4px 24px rgba(0,0,0,0.07); border: 2px solid #EEF2FF; margin-bottom: 18px; }
+.card h2 { font-family: "Fredoka One", cursive; font-size: 1.4rem; color: #4D96FF; margin-bottom: 8px; }
+.card p { color: #666; font-size: 0.88rem; margin-bottom: 18px; }
+.lbl { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; }
+.inp { width: 100%; padding: 12px 16px; border: 2px solid #E8ECF0; border-radius: 12px; font-family: Nunito, sans-serif; font-size: 0.9rem; outline: none; margin-bottom: 14px; }
+.inp:focus { border-color: #4D96FF; }
+.btn { width: 100%; padding: 14px; border: none; border-radius: 14px; font-family: "Fredoka One", cursive; font-size: 1.05rem; cursor: pointer; color: white; display: block; }
+.btn-blue { background: linear-gradient(135deg, #4D96FF, #C77DFF); }
+.btn-red { background: linear-gradient(135deg, #FF6B6B, #FF9A3C); margin-top: 8px; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.stitle { font-weight: 800; font-size: 1rem; margin-bottom: 12px; }
+.pipeline { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.pipe { background: white; border-radius: 14px; padding: 14px; text-align: center; border: 2px solid #EEF2FF; transition: all 0.3s; }
+.pipe.active { border-color: #FFD93D; }
+.pipe.done { border-color: #6BCB77; }
+.pipe.error { border-color: #FF6B6B; }
+.pi { font-size: 1.6rem; margin-bottom: 4px; }
+.pl { font-size: 0.7rem; font-weight: 700; color: #888; }
+.ps { font-size: 0.68rem; color: #aaa; margin-top: 3px; font-weight: 600; }
+.pipe.active .ps { color: #4D96FF; }
+.pipe.done .ps { color: #6BCB77; }
+.pipe.error .ps { color: #FF6B6B; }
+.scenes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.sc { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.07); border: 2px solid #EEF2FF; }
+.sc-img { width: 100%; height: 140px; object-fit: cover; background: #EEF2FF; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+.sc-img img { width: 100%; height: 140px; object-fit: cover; }
+.sc-body { padding: 12px; }
+.sc-num { font-size: 0.68rem; font-weight: 800; color: #4D96FF; text-transform: uppercase; letter-spacing: 1px; }
+.sc-desc { font-size: 0.8rem; color: #555; margin: 4px 0 8px; line-height: 1.4; }
+.sc-lyric { font-size: 0.76rem; color: #C77DFF; font-weight: 700; font-style: italic; background: #F8F0FF; padding: 6px 9px; border-radius: 8px; }
+.logbox { background: #1a1a2e; border-radius: 12px; padding: 14px; font-family: monospace; font-size: 0.73rem; color: #a8d8a8; max-height: 110px; overflow-y: auto; margin-bottom: 18px; display: none; }
+.ll { margin-bottom: 3px; }
+.ll.e { color: #ff8a8a; }
+.ll.i { color: #8acfff; }
+.vwrap { background: #1a1a2e; border-radius: 12px; overflow: hidden; }
+canvas { width: 100%; display: block; }
+.vctrl { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
+.pbtn { padding: 10px 20px; background: linear-gradient(135deg, #6BCB77, #4D96FF); color: white; border: none; border-radius: 10px; font-family: "Fredoka One", cursive; font-size: 0.95rem; cursor: pointer; }
+.prog { flex: 1; height: 8px; background: #EEF2FF; border-radius: 4px; overflow: hidden; }
+.progf { height: 100%; background: linear-gradient(90deg, #4D96FF, #C77DFF); width: 0; border-radius: 4px; transition: width 0.1s; }
+.empty { text-align: center; padding: 32px; color: #bbb; background: white; border-radius: 18px; border: 2px solid #EEF2FF; }
+.ee { font-size: 2.5rem; margin-bottom: 10px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { display: inline-block; width: 14px; height: 14px; border: 3px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Dudu <span>Studio</span> 🎬</div>
+  <div class="tag">AI-Powered Kids Nursery Rhyme Generator</div>
+</header>
+
+<div id="setup">
+  <div class="card" style="margin-top:36px">
+    <h2>🔑 Connect Your AI Keys</h2>
+    <p>Paste your API keys to unlock the full generation pipeline.</p>
+    <label class="lbl">Stability AI Key</label>
+    <input class="inp" type="password" id="sk" placeholder="sk-..." />
+    <label class="lbl">ElevenLabs Key</label>
+    <input class="inp" type="password" id="ek" placeholder="sk_..." />
+    <button class="btn btn-blue" id="launchBtn">Launch Dudu Studio 🚀</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="card">
+    <div class="stitle">🎨 What is today adventure?</div>
+    <input class="inp" type="text" id="theme" value="Dudu dances and has fun" />
+    <button class="btn btn-red" id="genBtn">✨ Generate Video</button>
+  </div>
+
+  <div class="pipeline">
+    <div class="pipe" id="p0"><div class="pi">📝</div><div class="pl">Script</div><div class="ps" id="s0">Waiting</div></div>
+    <div class="pipe" id="p1"><div class="pi">🎨</div><div class="pl">Images</div><div class="ps" id="s1">Waiting</div></div>
+    <div class="pipe" id="p2"><div class="pi">🎤</div><div class="pl">Voiceover</div><div class="ps" id="s2">Waiting</div></div>
+    <div class="pipe" id="p3"><div class="pi">🎬</div><div class="pl">Video</div><div class="ps" id="s3">Waiting</div></div>
+  </div>
+
+  <div class="logbox" id="logbox"></div>
+
+  <div class="stitle">🎭 Scenes</div>
+  <div id="sgrid"><div class="empty"><div class="ee">🎬</div>Enter a theme and click Generate!</div></div>
+
+  <div id="vsec" style="display:none;margin-top:18px">
+    <div class="card">
+      <div class="stitle">▶️ Your Dudu Video</div>
+      <div class="vwrap"><canvas id="vc" width="800" height="450"></canvas></div>
+      <div class="vctrl">
+        <button class="pbtn" id="playBtn">▶ Play</button>
+        <div class="prog"><div class="progf" id="progf"></div></div>
+      </div>
+      <audio id="aud" style="display:none"></audio>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  var SK = "", EK = "";
+  var SCENES = [], IMGELS = [], AURL = null;
+  var playing = false, ptimer = null, elapsed = 0, lastIdx = -1;
+  var COLORS = ["#6BCB77","#4D96FF","#FFD93D","#FF6B6B","#C77DFF"];
+
+  document.getElementById("launchBtn").onclick = function() {
+    var sk = document.getElementById("sk").value.trim();
+    var ek = document.getElementById("ek").value.trim();
+    if (!sk || !ek) { alert("Please enter both API keys."); return; }
+    SK = sk; EK = ek;
+    document.getElementById("setup").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  };
+
+  document.getElementById("genBtn").onclick = generate;
+  document.getElementById("playBtn").onclick = togglePlay;
+
+  function addLog(msg, cls) {
+    var b = document.getElementById("logbox");
+    b.style.display = "block";
+    var d = document.createElement("div");
+    d.className = "ll " + (cls || "");
+    d.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg;
+    b.appendChild(d);
+    b.scrollTop = b.scrollHeight;
+  }
+
+  function step(n, state, txt) {
+    document.getElementById("p" + n).className = "pipe " + state;
+    document.getElementById("s" + n).textContent = txt;
+  }
+
+  function drawScene(sc, imgEl) {
+    var cv = document.getElementById("vc");
+    var ctx = cv.getContext("2d");
+    var idx = (sc.scene - 1) % COLORS.length;
+    ctx.clearRect(0, 0, 800, 450);
+    var g = ctx.createLinearGradient(0, 0, 800, 450);
+    g.addColorStop(0, COLORS[idx]);
+    g.addColorStop(1, "#FFFBF0");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 800, 450);
+    if (imgEl) {
+      ctx.drawImage(imgEl, 0, 0, 800, 324);
+    } else {
+      ctx.font = "70px serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🎬", 400, 180);
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.93)";
+    ctx.fillRect(0, 324, 800, 126);
+    ctx.fillStyle = COLORS[idx];
+    ctx.beginPath();
+    ctx.roundRect(18, 336, 86, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = "white";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("SCENE " + sc.scene, 28, 353);
+    ctx.fillStyle = "#3a0ca3";
+    ctx.font = "bold 18px sans-serif";
+    ctx.textAlign = "center";
+    wrapText(ctx, sc.lyric, 400, 385, 740, 25);
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var words = text.split(" ");
+    var line = "";
+    for (var i = 0; i < words.length; i++) {
+      var test = line + words[i] + " ";
+      if (ctx.measureText(test).width > maxW && i > 0) {
+        ctx.fillText(line, x, y);
+        line = words[i] + " ";
+        y += lh;
+      } else {
+        line = test;
+      }
+    }
+    ctx.fillText(line, x, y);
+  }
+
+  async function getScript(theme) {
+    step(0, "active", "Writing...");
+    addLog("Generating script...", "i");
+    var prompt = "Write a nursery rhyme script for cute child named Dudu. Theme: " + theme + ". Return ONLY raw JSON no markdown no backticks: {\"title\":\"title\",\"scenes\":[{\"scene\":1,\"duration\":7,\"description\":\"brief\",\"lyric\":\"rhyme\",\"imagePrompt\":\"brief image desc\"},{\"scene\":2,\"duration\":7,\"description\":\"brief\",\"lyric\":\"rhyme\",\"imagePrompt\":\"brief\"},{\"scene\":3,\"duration\":7,\"description\":\"brief\",\"lyric\":\"rhyme\",\"imagePrompt\":\"brief\"},{\"scene\":4,\"duration\":7,\"description\":\"brief\",\"lyric\":\"rhyme\",\"imagePrompt\":\"brief\"},{\"scene\":5,\"duration\":7,\"description\":\"brief\",\"lyric\":\"rhyme\",\"imagePrompt\":\"brief\"}],\"fullNarration\":\"all lyrics joined\"}. Keep strings short. Dudu is happy cute child.";
+    var res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "claude-sonnet-4-6", max_tokens: 2000, messages: [{ role: "user", content: prompt }] })
+    });
+    var data = await res.json();
+    var text = data.content.map(function(b) { return b.text || ""; }).join("");
+    var clean = text.replace(/```json/g, "").replace(/```/g, "").trim();
+    var parsed = JSON.parse(clean);
+    step(0, "done", "Done");
+    addLog("Script ready: " + parsed.title);
+    return parsed;
+  }
+
+  async function getImages(sd) {
+    step(1, "active", "Generating...");
+    var imgs = [];
+    for (var i = 0; i < sd.scenes.length; i++) {
+      var sc = sd.scenes[i];
+      addLog("Image " + (i+1) + "/" + sd.scenes.length, "i");
+      step(1, "active", (i+1) + "/" + sd.scenes.length);
+      try {
+        var res = await fetch("https://api.stability.ai/v1/generation/stable-diffusion-xl-1024-v1-0/text-to-image", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + SK, "Accept": "application/json" },
+          body: JSON.stringify({
+            text_prompts: [
+              { text: sc.imagePrompt + ", childrens illustration, bright colors, cartoon, safe for kids", weight: 1 },
+              { text: "dark scary violent adult realistic", weight: -1 }
+            ],
+            cfg_scale: 7, height: 512, width: 896, samples: 1, steps: 25
+          })
+        });
+        var d = await res.json();
+        if (d.artifacts && d.artifacts[0]) {
+          imgs.push("data:image/png;base64," + d.artifacts[0].base64);
+          addLog("Scene " + (i+1) + " done");
+        } else {
+          imgs.push(null);
+          addLog("Scene " + (i+1) + " failed", "e");
+        }
+      } catch(e) {
+        imgs.push(null);
+        addLog("Error: " + e.message, "e");
+      }
+    }
+    step(1, "done", "Done");
+    return imgs;
+  }
+
+  async function getVoice(narration) {
+    step(2, "active", "Recording...");
+    addLog("Generating voiceover...", "i");
+    try {
+      var res = await fetch("https://api.elevenlabs.io/v1/text-to-speech/EXAVITQu4vr4xnSDxMaL", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "xi-api-key": EK },
+        body: JSON.stringify({ text: narration, model_id: "eleven_monolingual_v1", voice_settings: { stability: 0.6, similarity_boost: 0.8 } })
+      });
+      if (!res.ok) { throw new Error(await res.text()); }
+      var blob = await res.blob();
+      step(2, "done", "Done");
+      addLog("Voiceover ready");
+      return URL.createObjectURL(blob);
+    } catch(e) {
+      addLog("Voiceover error: " + e.message, "e");
+      step(2, "error", "Failed");
+      return null;
+    }
+  }
+
+  function renderCards(sd, imgs) {
+    var grid = document.getElementById("sgrid");
+    grid.innerHTML = "";
+    grid.className = "scenes-grid";
+    sd.scenes.forEach(function(sc, i) {
+      var card = document.createElement("div");
+      card.className = "sc";
+      var imgHtml = imgs[i] ? "<img src='" + imgs[i] + "' />" : "🎬";
+      card.innerHTML = "<div class='sc-img'>" + imgHtml + "</div><div class='sc-body'><div class='sc-num'>Scene " + sc.scene + " · " + sc.duration + "s</div><div class='sc-desc'>" + sc.description + "</div><div class='sc-lyric'>" + sc.lyric + "</div></div>";
+      grid.appendChild(card);
+    });
+  }
+
+  async function generate() {
+    var theme = document.getElementById("theme").value.trim();
+    if (!theme) { alert("Enter a theme first!"); return; }
+    var btn = document.getElementById("genBtn");
+    btn.disabled = true;
+    btn.innerHTML = "<span class='spin'></span>Generating...";
+    document.getElementById("sgrid").innerHTML = "<div class='empty'><div class='ee'>⏳</div>Working on it...</div>";
+    document.getElementById("sgrid").className = "";
+    document.getElementById("vsec").style.display = "none";
+    document.getElementById("logbox").innerHTML = "";
+    [0,1,2,3].forEach(function(n) { step(n, "", "Waiting"); });
+    SCENES = []; IMGELS = []; AURL = null;
+
+    try {
+      var sd = await getScript(theme);
+      SCENES = sd.scenes;
+      var imgs = await getImages(sd);
+      renderCards(sd, imgs);
+      AURL = await getVoice(sd.fullNarration);
+
+      step(3, "active", "Assembling...");
+      IMGELS = await Promise.all(imgs.map(function(src) {
+        return new Promise(function(resolve) {
+          if (!src) { resolve(null); return; }
+          var img = new Image();
+          img.onload = function() { resolve(img); };
+          img.onerror = function() { resolve(null); };
+          img.src = src;
+        });
+      }));
+      drawScene(SCENES[0], IMGELS[0]);
+      step(3, "done", "Ready");
+      addLog("Video ready! Hit Play.", "i");
+      document.getElementById("vsec").style.display = "block";
+    } catch(e) {
+      addLog("Error: " + e.message, "e");
+      alert("Something went wrong: " + e.message);
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = "✨ Generate Video";
+  }
+
+  function togglePlay() {
+    if (playing) {
+      clearInterval(ptimer);
+      playing = false;
+      document.getElementById("playBtn").textContent = "▶ Play";
+      var a = document.getElementById("aud");
+      a.pause(); a.currentTime = 0;
+      document.getElementById("progf").style.width = "0";
+      elapsed = 0; lastIdx = -1;
+      if (SCENES.length) drawScene(SCENES[0], IMGELS[0]);
+      return;
+    }
+    if (!SCENES.length) return;
+    playing = true; elapsed = 0; lastIdx = -1;
+    document.getElementById("playBtn").textContent = "⏸ Pause";
+    if (AURL) {
+      var a = document.getElementById("aud");
+      a.src = AURL;
+      a.play();
+    }
+    var total = SCENES.reduce(function(s, sc) { return s + sc.duration; }, 0);
+    ptimer = setInterval(function() {
+      elapsed += 0.1;
+      document.getElementById("progf").style.width = Math.min((elapsed / total) * 100, 100) + "%";
+      var acc = 0;
+      for (var i = 0; i < SCENES.length; i++) {
+        acc += SCENES[i].duration;
+        if (elapsed <= acc) {
+          if (lastIdx !== i) { lastIdx = i; drawScene(SCENES[i], IMGELS[i]); }
+          break;
+        }
+      }
+      if (elapsed >= total) {
+        clearInterval(ptimer);
+        playing = false;
+        document.getElementById("playBtn").textContent = "▶ Play";
+        document.getElementById("progf").style.width = "0";
+      }
+    }, 100);
+  }
+})();
+</script>
+</body>
+</html>
